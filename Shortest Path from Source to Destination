@@ -1,0 +1,93 @@
+class Solution {
+public:
+    vector<int> shortestPath(vector<vector<vector<int>>> &adj,
+                             int src, int dest) {
+
+        int n = adj.size();
+
+        vector<long long> dist(n + 1, LLONG_MAX);
+
+        priority_queue<
+            pair<long long, int>,
+            vector<pair<long long, int>>,
+            greater<pair<long long, int>>
+        > pq;
+
+        // Dijkstra from source
+        dist[src] = 0;
+        pq.push({0, src});
+
+        while (!pq.empty()) {
+            auto [d, u] = pq.top();
+            pq.pop();
+
+            if (d != dist[u]) continue;
+
+            for (auto &e : adj[u - 1]) {
+                int v = e[0];
+                int w = e[1];
+
+                if (d + w < dist[v]) {
+                    dist[v] = d + w;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+
+        if (dist[dest] == LLONG_MAX)
+            return {-1};
+
+        // Dijkstra from destination
+        vector<long long> toDest(n + 1, LLONG_MAX);
+
+        toDest[dest] = 0;
+        pq.push({0, dest});
+
+        while (!pq.empty()) {
+            auto [d, u] = pq.top();
+            pq.pop();
+
+            if (d != toDest[u]) continue;
+
+            for (auto &e : adj[u - 1]) {
+                int v = e[0];
+                int w = e[1];
+
+                if (d + w < toDest[v]) {
+                    toDest[v] = d + w;
+                    pq.push({toDest[v], v});
+                }
+            }
+        }
+
+        // Greedily reconstruct lexicographically smallest path
+        vector<int> ans;
+        int u = src;
+
+        ans.push_back(u);
+
+        while (u != dest) {
+            int best = -1;
+
+            for (auto &e : adj[u - 1]) {
+                int v = e[0];
+                int w = e[1];
+
+                if (dist[u] + w + toDest[v] == dist[dest]) {
+                    if (best == -1 || v < best) {
+                        best = v;
+                    }
+                }
+            }
+
+            if (best == -1)
+                return {-1};
+
+            u = best;
+            ans.push_back(u);
+        }
+
+        return ans;
+    }
+};
+
